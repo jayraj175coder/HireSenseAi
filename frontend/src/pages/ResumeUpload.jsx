@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
@@ -114,15 +114,15 @@ function AnalysisPanel({ resume }) {
         </button>
       </div>
 
-      <div className="mt-6 grid gap-5 lg:grid-cols-[0.32fr_1fr]">
-        <div className="rounded-lg border border-cyan/20 bg-cyan/5 p-4 text-center">
+      <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,0.32fr)_minmax(0,1fr)]">
+        <div className="min-w-0 rounded-lg border border-cyan/20 bg-cyan/5 p-4 text-center">
           <FitRing score={analysis.roleFitScore || 0} />
           {analysis.candidateHeadline && (
             <p className="mt-4 text-sm font-medium leading-6 text-slate-200">{analysis.candidateHeadline}</p>
           )}
         </div>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           {analysis.summary && <p className="text-sm leading-6 text-slate-300">{analysis.summary}</p>}
 
           {analysis.suggestedRoles?.length > 0 && (
@@ -248,6 +248,8 @@ export default function ResumeUpload() {
   const [loading, setLoading] = useState(false);
   const [uploadStep, setUploadStep] = useState(0);
   const [latestUploadId, setLatestUploadId] = useState(null);
+  const [scrollToResumeId, setScrollToResumeId] = useState(null);
+  const analysisRef = useRef(null);
   const { notify } = useToast();
 
   const load = () => api.get("/resumes").then(({ data }) => setResumes(data.resumes));
@@ -260,6 +262,13 @@ export default function ResumeUpload() {
     () => resumes.find((item) => item._id === latestUploadId) || resumes[0],
     [resumes, latestUploadId]
   );
+
+  useEffect(() => {
+    if (scrollToResumeId && latestResume?._id === scrollToResumeId) {
+      analysisRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setScrollToResumeId(null);
+    }
+  }, [latestResume, scrollToResumeId]);
 
   const setSelectedFile = (nextFile) => {
     if (!nextFile) return;
@@ -289,6 +298,7 @@ export default function ResumeUpload() {
       const { data } = await api.post("/resumes", formData, { headers: { "Content-Type": "multipart/form-data" } });
       setUploadStep(uploadSteps.length - 1);
       setLatestUploadId(data.resume._id);
+      setScrollToResumeId(data.resume._id);
       notify("Resume intelligence ready — start your personalized interview");
       setFile(null);
       await load();
@@ -318,7 +328,7 @@ export default function ResumeUpload() {
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
+      <div className="grid grid-cols-1 gap-6">
         <form onSubmit={upload} className="panel">
           <h3 className="text-xl font-semibold">Upload resume</h3>
           <p className="mt-2 text-sm text-slate-400">PDF, DOC, DOCX — parsed in seconds for personalized interviews.</p>
@@ -367,7 +377,7 @@ export default function ResumeUpload() {
           </button>
         </form>
 
-        <section className="panel">
+        <section ref={analysisRef} className="panel min-w-0">
           <h3 className="text-xl font-semibold">Analysis dashboard</h3>
           <p className="mt-2 text-sm text-slate-400">
             {latestResume ? "Latest intelligence report — start a mock interview when you are ready." : "Upload a resume to unlock the full report."}

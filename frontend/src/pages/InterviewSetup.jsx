@@ -5,10 +5,12 @@ import api from "../api/client";
 import { interviewers } from "../data/interviewers";
 import { roles, roleSignals } from "../data/roles";
 import { useToast } from "../context/ToastContext";
+import { useAuth } from "../context/AuthContext";
 
 export default function InterviewSetup() {
   const [searchParams] = useSearchParams();
-  const [role, setRole] = useState("Full Stack Developer");
+  const { user } = useAuth();
+  const [role, setRole] = useState(user?.targetRole || "Full Stack Developer");
   const [difficulty, setDifficulty] = useState("mid");
   const [interviewerStyle, setInterviewerStyle] = useState("friendly_hr");
   const [resumeId, setResumeId] = useState(searchParams.get("resumeId") || "");
@@ -98,18 +100,18 @@ export default function InterviewSetup() {
 
       <div className="grid gap-5 md:grid-cols-2">
         <label className="panel block">
-          <span className="text-sm text-slate-400">Difficulty</span>
-          <select className="field mt-3" value={difficulty} onChange={(event) => setDifficulty(event.target.value)}>
-            <option value="junior">Junior</option>
-            <option value="mid">Mid-level</option>
-            <option value="senior">Senior</option>
+          <span className="text-sm text-slate-300">Difficulty</span>
+          <select className="field mt-3 text-white" value={difficulty} onChange={(event) => setDifficulty(event.target.value)}>
+            <option className="text-slate-900" value="junior">Junior</option>
+            <option className="text-slate-900" value="mid">Mid-level</option>
+            <option className="text-slate-900" value="senior">Senior</option>
           </select>
         </label>
         <label className="panel block">
-          <span className="text-sm text-slate-400">Resume context</span>
-          <select className="field mt-3" value={resumeId} onChange={(event) => setResumeId(event.target.value)}>
-            <option value="">No resume selected</option>
-            {resumes.map((resume) => <option key={resume._id} value={resume._id}>{resume.originalName}</option>)}
+          <span className="text-sm text-slate-300">Resume context</span>
+          <select className="field mt-3 text-white" value={resumeId} onChange={(event) => setResumeId(event.target.value)}>
+            <option className="text-slate-900" value="">No resume selected</option>
+            {resumes.map((resume) => <option className="text-slate-900" key={resume._id} value={resume._id}>{resume.originalName}</option>)}
           </select>
           {linkedResume?.analysis && (
             <p className="mt-3 text-xs leading-5 text-cyan">

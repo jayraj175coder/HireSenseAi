@@ -40,3 +40,13 @@ export const login = asyncHandler(async (req, res) => {
 export const me = asyncHandler(async (req, res) => {
   res.json({ user: req.user });
 });
+
+export const updateProfile = asyncHandler(async (req, res) => {
+  const user = await User.findByIdAndUpdate(
+    req.user._id,
+    { name: req.body.name, targetRole: req.body.targetRole },
+    { new: true, runValidators: true }
+  ).select("name email targetRole");
+
+  res.json({ user });
+});

@@ -36,13 +36,20 @@ export function AuthProvider({ children }) {
     setUser(data.user);
   };
 
+  const updateProfile = async (profile) => {
+    const { data } = await api.patch("/auth/me", profile);
+    localStorage.setItem("hiresense_user", JSON.stringify(data.user));
+    setUser(data.user);
+    return data.user;
+  };
+
   const logout = () => {
     localStorage.removeItem("hiresense_token");
     localStorage.removeItem("hiresense_user");
     setUser(null);
   };
 
-  const value = useMemo(() => ({ user, booting, login, logout }), [user, booting]);
+  const value = useMemo(() => ({ user, booting, login, logout, updateProfile }), [user, booting]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
