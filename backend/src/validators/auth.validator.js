@@ -18,3 +18,10 @@ export const loginRules = [
   body("email").isEmail().normalizeEmail().withMessage("A valid email is required"),
   body("password").notEmpty().withMessage("Password is required")
 ];
+
+export const updateProfileRules = [
+  body("name").trim().isLength({ min: 2, max: 80 }).withMessage("Name must be between 2 and 80 characters"),
+  body("targetRole")
+    .isIn(["Frontend Developer", "Backend Developer", "Full Stack Developer", "AI Engineer", "Data Analyst"])
+    .withMessage("Choose a valid target role")
+];

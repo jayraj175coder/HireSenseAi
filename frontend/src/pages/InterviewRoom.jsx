@@ -470,24 +470,26 @@ export default function InterviewRoom() {
   };
 
   return (
-    <div className="space-y-6">
-      <section className="overflow-hidden rounded-lg border border-white/10 bg-[#070B16] shadow-[0_24px_90px_rgba(0,0,0,0.35)]">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 bg-white/[0.03] px-5 py-4">
-          <div>
-            <div className="flex items-center gap-2 text-sm text-cyan">
-              <Radio size={16} className={speaking || listening ? "animate-pulse" : ""} />
-              Live interview session
-            </div>
-            <h2 className="mt-1 text-2xl font-semibold">{session.interview.role}</h2>
+    <div className="flex h-[calc(100dvh-8rem)] min-h-0 flex-col gap-3 overflow-hidden lg:h-[calc(100dvh-4rem)]">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3">
+        <div>
+          <div className="flex items-center gap-2 text-sm text-cyan">
+            <Radio size={16} className={speaking || listening ? "animate-pulse" : ""} />
+            Live interview session
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-2 rounded-md border border-white/10 bg-night/60 px-3 py-2 text-sm">
-              <Clock3 size={16} className={seconds < 20 ? "text-coral" : "text-cyan"} /> {minutes}:{rest}
-            </div>
-            <div className="rounded-md border border-white/10 bg-night/60 px-3 py-2 text-sm text-slate-300">{turn}/{maxTurns} answered</div>
-          </div>
+          <h2 className="mt-1 text-lg font-semibold">{session.interview.role}</h2>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 rounded-md border border-white/10 bg-night/60 px-3 py-2 text-sm">
+            <Clock3 size={16} className={seconds < 20 ? "text-coral" : "text-cyan"} /> {minutes}:{rest}
+          </div>
+          <div className="rounded-md border border-white/10 bg-night/60 px-3 py-2 text-sm text-slate-300">{turn}/{maxTurns} answered</div>
+        </div>
+      </header>
 
+      <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto scroll-smooth lg:grid-cols-[1.08fr_0.92fr] lg:overflow-hidden">
+        <div className="min-h-0 space-y-4 overflow-y-auto pr-1 scroll-smooth">
+      <section className="overflow-hidden rounded-lg border border-white/10 bg-[#070B16] shadow-[0_24px_90px_rgba(0,0,0,0.35)]">
         <div className="grid gap-4 p-4 lg:grid-cols-[1.08fr_0.92fr]">
           <div className="relative min-h-[330px] overflow-hidden rounded-lg border border-cyan/20 bg-[radial-gradient(circle_at_50%_30%,rgba(92,225,230,0.22),transparent_34%),linear-gradient(135deg,#10182A,#070914)] p-5">
             <div className="absolute right-4 top-4 rounded-full border border-cyan/30 bg-cyan/10 px-3 py-1 text-xs text-cyan">
@@ -609,26 +611,29 @@ export default function InterviewRoom() {
         </div>
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-[0.25fr_1fr]">
-        <div className="panel">
+      <section className="grid min-w-0 gap-4 2xl:grid-cols-[minmax(14rem,0.3fr)_minmax(0,1fr)]">
+        <div className="panel min-w-0">
           <p className="text-sm text-slate-500">Difficulty evolution</p>
           <div className="mt-3 inline-flex rounded-full border border-cyan/30 bg-cyan/10 px-4 py-2 text-sm font-semibold text-cyan shadow-[0_0_34px_rgba(92,225,230,0.12)]">
             {difficultyStage}
           </div>
           <p className="mt-4 text-sm leading-6 text-slate-400">{selectedInterviewer.name} is adjusting depth based on answer quality.</p>
         </div>
-        <div className="panel">
-          <div className="flex items-center justify-between gap-3">
-            <div>
+        <div className="panel min-w-0">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">
               <h3 className="text-xl font-semibold">Live recruiter signals</h3>
               <p className="mt-1 text-sm text-slate-500">Updates after every answer using communication, rubric, and confidence signals.</p>
             </div>
-            <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-slate-400">{latestFeedback?.hireSignal?.replace("_", " ") || "calibrating"}</span>
+            <span className="max-w-full break-words rounded-full border border-white/10 px-3 py-1 text-xs text-slate-400">{latestFeedback?.hireSignal?.replace("_", " ") || "calibrating"}</span>
           </div>
-          <div className="mt-5 grid gap-4 md:grid-cols-4">
+          <div className="mt-5 grid min-w-0 gap-3 sm:grid-cols-2">
             {metricLabels.map(([key, label]) => (
-              <div key={key} className="rounded-lg border border-white/10 bg-white/[0.035] p-4">
-                <div className="flex items-center justify-between text-sm"><span className="text-slate-300">{label}</span><span className="text-cyan">{Math.round(liveMetrics[key])}%</span></div>
+              <div key={key} className="min-w-0 rounded-lg border border-white/10 bg-white/[0.035] p-3">
+                <div className="flex flex-wrap items-start justify-between gap-2 text-sm">
+                  <span className="min-w-0 break-words text-slate-300">{label}</span>
+                  <span className="shrink-0 text-cyan">{Math.round(liveMetrics[key])}%</span>
+                </div>
                 <div className="mt-3 h-2 rounded-full bg-white/10">
                   <div className="h-2 rounded-full bg-cyan transition-all duration-700" style={{ width: `${Math.min(100, Math.round(liveMetrics[key]))}%` }} />
                 </div>
@@ -637,9 +642,21 @@ export default function InterviewRoom() {
           </div>
         </div>
       </section>
+        <aside className="panel min-w-0">
+          <h3 className="flex items-center gap-2 font-semibold"><Target size={17} className="text-cyan" /> Evaluation focus</h3>
+          <div className="mt-4 space-y-3">
+            {(session.interview.interviewPlan?.competencies || []).map((item) => (
+              <div key={item.name} className="rounded-md border border-white/10 bg-white/[0.04] p-3">
+                <div className="flex flex-wrap justify-between gap-2 text-sm"><span className="min-w-0 break-words">{item.name}</span><span className="shrink-0 text-cyan">{item.weight}%</span></div>
+                <p className="mt-1 break-words text-xs leading-5 text-slate-500">{item.whyItMatters}</p>
+              </div>
+            ))}
+          </div>
+        </aside>
+        </div>
 
-      <section className="grid gap-6 xl:grid-cols-[1fr_0.36fr]">
-        <div className="panel p-0">
+      <div className="flex min-h-0 flex-col gap-4 overflow-hidden">
+        <section className="panel flex min-h-0 flex-1 flex-col overflow-hidden p-0">
           <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
             <div>
               <h3 className="text-xl font-semibold">Live transcript</h3>
@@ -647,7 +664,7 @@ export default function InterviewRoom() {
             </div>
             <Sparkles className="text-cyan" size={22} />
           </div>
-          <div className="max-h-[420px] space-y-4 overflow-y-auto p-5">
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto scroll-smooth p-5">
             {messages.map((message, index) => {
               const isCandidate = message.speaker === "candidate";
               return (
@@ -675,7 +692,7 @@ export default function InterviewRoom() {
             <div ref={endRef} />
           </div>
 
-          <div className="border-t border-white/10 p-5">
+          <div className="shrink-0 border-t border-white/10 p-5">
             <label className="sr-only" htmlFor="live-answer">Your answer</label>
             <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
               <textarea
@@ -693,20 +710,10 @@ export default function InterviewRoom() {
               </button>
             </div>
           </div>
-        </div>
+        </section>
 
-        <aside className="panel h-fit">
-          <h3 className="flex items-center gap-2 font-semibold"><Target size={17} className="text-cyan" /> Evaluation focus</h3>
-          <div className="mt-4 space-y-3">
-            {(session.interview.interviewPlan?.competencies || []).map((item) => (
-              <div key={item.name} className="rounded-md border border-white/10 bg-white/[0.04] p-3">
-                <div className="flex justify-between gap-2 text-sm"><span>{item.name}</span><span className="text-cyan">{item.weight}%</span></div>
-                <p className="mt-1 text-xs leading-5 text-slate-500">{item.whyItMatters}</p>
-              </div>
-            ))}
-          </div>
-        </aside>
-      </section>
+      </div>
+      </div>
     </div>
   );
 }
