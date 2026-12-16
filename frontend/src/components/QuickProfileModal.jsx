@@ -8,7 +8,7 @@ import api from "../api/client";
 export default function QuickProfileModal({ onClose }) {
   const { user, updateProfile } = useAuth();
   const { notify } = useToast();
-  const [name, setName] = useState(user?.name || "Priyanka");
+  const [name, setName] = useState(user?.name || "");
   const [targetRole, setTargetRole] = useState(user?.targetRole || "Full Stack Developer");
   const [resumes, setResumes] = useState([]);
   const [loadingResumes, setLoadingResumes] = useState(true);
@@ -74,12 +74,8 @@ export default function QuickProfileModal({ onClose }) {
 
           <label className="block">
             <span className="text-sm text-slate-300">Default target role</span>
-            <select
-              className="field mt-2"
-              value={targetRole}
-              onChange={(event) => setTargetRole(event.target.value)}
-            >      
-              {roles.map((role) => <option className="text-slate-900" key ={role} value={role}>{role}</option>)}
+            <select className="field mt-2" value={targetRole} onChange={(event) => setTargetRole(event.target.value)}>
+              {roles.map((role) => <option className="text-slate-900" key={role} value={role}>{role}</option>)}
             </select>
           </label>
 

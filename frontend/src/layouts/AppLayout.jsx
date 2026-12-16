@@ -83,10 +83,10 @@ export default function AppLayout() {
             className={`flex w-full items-center rounded-md p-2 text-left transition hover:bg-white/5 ${sidebarCollapsed ? "justify-center" : "gap-3"}`}
           >
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-cyan/30 bg-cyan/10 text-sm font-semibold text-cyan">
-              {(user?.name || "Priyanka").trim().charAt(0).toUpperCase()}
+              {(user?.name || "Candidate").trim().charAt(0).toUpperCase()}
             </span>
             <span className={sidebarCollapsed ? "sr-only" : "min-w-0"}>
-              <span className="block truncate text-sm font-medium text-white">{user?.name || "Priyanka"}</span>
+              <span className="block truncate text-sm font-medium text-white">{user?.name || "Candidate"}</span>
               <span className="block truncate text-xs text-slate-500">{user?.targetRole || "Full Stack Developer"}</span>
             </span>
           </button>
