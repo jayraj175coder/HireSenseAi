@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { BrainCircuit, Lock, Mail, User } from "lucide-react";
+import { BrainCircuit, Lock, Mail, User, Eye, EyeOff } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
@@ -9,6 +9,7 @@ export default function AuthPage({ mode }) {
   const isRegister = mode === "register";
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const { login } = useAuth();
   const { notify } = useToast();
   const navigate = useNavigate();
@@ -47,10 +48,37 @@ export default function AuthPage({ mode }) {
             <span className="mb-2 flex items-center gap-2 text-sm text-slate-300"><Mail size={16} /> Email</span>
             <input className="field" type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
           </label>
-          <label className="block">
-            <span className="mb-2 flex items-center gap-2 text-sm text-slate-300"><Lock size={16} /> Password</span>
-            <input className="field" type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} minLength={8} required />
-          </label>
+          <div className="block">
+  <label
+    htmlFor="password"
+    className="mb-2 flex items-center gap-2 text-sm text-slate-300"
+  >
+    <Lock size={16} /> Password
+  </label>
+
+  <div className="relative">
+    <input
+      id="password"
+      className="field pr-12"
+      type={showPassword ? "text" : "password"}
+      value={form.password}
+      onChange={(event) =>
+        setForm({ ...form, password: event.target.value })
+      }
+      minLength={8}
+      required
+    />
+
+    <button
+      type="button"
+      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+      onClick={() => setShowPassword(prev => !prev)}
+      aria-label={showPassword ? "Hide password" : "Show password"}
+    >
+      {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+    </button>
+  </div>
+</div>
         </div>
         <button className="btn-primary mt-6 w-full" disabled={loading}>{loading ? "Working..." : isRegister ? "Create account" : "Login"}</button>
         <p className="mt-5 text-center text-sm text-slate-400">
