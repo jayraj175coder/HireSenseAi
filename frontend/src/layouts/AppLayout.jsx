@@ -104,16 +104,15 @@ export default function AppLayout() {
 
       <div className={`transition-[padding] duration-300 ease-in-out ${sidebarCollapsed ? "lg:pl-16" : "lg:pl-72"}`}>
         <header className="sticky top-0 z-30 border-b border-white/10 bg-night/80 px-5 py-4 backdrop-blur-xl lg:hidden">
-          <nav className="grid grid-cols-4 gap-2">
-            {links.map(({ to, icon: Icon }) => (
-              <NavLink key={to} to={to} className={({ isActive }) => `flex justify-center rounded-md border border-white/10 py-2 ${isActive ? "bg-white/10 text-cyan" : "text-slate-400"}`}>
-                <Icon size={18} />
-              </NavLink>
+          <nav aria-label="Primary" className="grid grid-cols-4 gap-2">
+            {links.map(({ to, label, icon: Icon }) => (
+              <NavLink key={to} to={to} aria-label={label} title={label} className={({ isActive }) => `flex justify-center rounded-md border border-white/10 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${isActive ? "bg-white/10 text-cyan" : "text-slate-400"}`}>
+                <Icon size={18} aria-hidden="true" /><span className="sr-only">{label}</span></NavLink>
             ))}
           </nav>
         </header>
 
-        <main className={`mx-auto px-5 py-8 ${isLiveInterview ? "max-w-none" : "max-w-7xl"}`}>
+        <main id="main-content" className={`mx-auto px-5 py-8 ${isLiveInterview ? "max-w-none" : "max-w-7xl"}`}>
           <Outlet />
         </main>
       </div>
