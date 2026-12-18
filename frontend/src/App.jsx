@@ -8,6 +8,7 @@ import Dashboard from "./pages/Dashboard";
 import InterviewRoom from "./pages/InterviewRoom";
 import InterviewSetup from "./pages/InterviewSetup";
 import Landing from "./pages/Landing";
+import NotFound from "./pages/NotFound";
 import ResumeUpload from "./pages/ResumeUpload";
 
 export default function App() {
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="/analytics" element={<Analytics />} />
         </Route>
       </Route>
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }
