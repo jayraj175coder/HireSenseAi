@@ -24,7 +24,12 @@ const ATSAnalysisDashboard: React.FC<ATSAnalysisDashboardProps> = ({
   analysis,
   resumeName,
 }) => {
-  const scores = analysis.scores;
+  // Stored records can hold null or lack fields.
+  const scores = analysis.scores || ({} as ATSAnalysis["scores"]);
+  const matched = analysis.matchedKeywords || [];
+  const missing = analysis.missingKeywords || [];
+  const suggested = analysis.suggestedKeywords || [];
+  const experience = analysis.experienceLevel;
 
   const scoreMetrics = useMemo(
     () => [
@@ -40,28 +45,28 @@ const ATSAnalysisDashboard: React.FC<ATSAnalysisDashboardProps> = ({
         description: "Relevant keywords found",
         score: scores.keyword,
         icon: <Search size={20} />,
-        details: `${analysis.matchedKeywords.length} matched, ${analysis.missingKeywords.length} missing`,
+        details: `${matched.length} of ${matched.length + missing.length + suggested.length} role terms matched`,
       },
       {
         title: "Skills Match",
         description: "Technical skills alignment",
         score: scores.skills,
         icon: <Zap size={20} />,
-        details: `${analysis.detectedSkills.length} skills detected`,
+        details: `${analysis.detectedSkills?.length || 0} skills detected`,
       },
       {
         title: "Experience",
-        description: "Years of relevant experience",
+        description: "Years worked and evidence of results",
         score: scores.experience,
         icon: <Briefcase size={20} />,
-        details: `${analysis.experienceLevel.years} years · ${analysis.experienceLevel.level}`,
+        details: experience?.level ? `${experience.years ?? 0} years · ${experience.level}` : "Not detected",
       },
       {
         title: "Education",
         description: "Degree & field relevance",
         score: scores.education,
         icon: <GraduationCap size={20} />,
-        details: analysis.educationDetails[0]?.degree || "Not detected",
+        details: analysis.educationDetails?.[0]?.degree || "Not detected",
       },
     ],
     [scores, analysis]
@@ -81,6 +86,9 @@ const ATSAnalysisDashboard: React.FC<ATSAnalysisDashboardProps> = ({
               <Target size={16} /> ATS Analysis Report
             </div>
             <h2 className="text-2xl font-bold">{resumeName}</h2>
+            {analysis.targetRole && (
+              <p className="mt-1 text-sm font-medium text-cyan">{`Scored for ${analysis.targetRole}`}</p>
+            )}
             <p className="mt-2 text-sm text-slate-400">
               Comprehensive resume compatibility analysis with actionable recommendations
             </p>
@@ -148,7 +156,7 @@ const ATSAnalysisDashboard: React.FC<ATSAnalysisDashboardProps> = ({
       </motion.div>
 
       {/* Score Cards Grid */}
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {scoreMetrics.map((metric, index) => (
           <ScoreCard
             key={metric.title}
@@ -167,9 +175,9 @@ const ATSAnalysisDashboard: React.FC<ATSAnalysisDashboardProps> = ({
       >
         <h3 className="text-xl font-semibold mb-4">Keyword Analysis</h3>
         <KeywordSuggestions
-          matched={analysis.matchedKeywords}
-          missing={analysis.missingKeywords}
-          suggested={analysis.suggestedKeywords}
+          matched={matched}
+          missing={missing}
+          suggested={suggested}
         />
       </motion.div>
 
@@ -181,13 +189,13 @@ const ATSAnalysisDashboard: React.FC<ATSAnalysisDashboardProps> = ({
       >
         <h3 className="text-xl font-semibold mb-4">Resume Assessment</h3>
         <StrengthsWeaknesses
-          strengths={analysis.strengths}
-          weaknesses={analysis.weaknesses}
+          strengths={analysis.strengths || []}
+          weaknesses={analysis.weaknesses || []}
         />
       </motion.div>
 
       {/* Recommendations */}
-      {analysis.recommendations.length > 0 && (
+      {analysis.recommendations?.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

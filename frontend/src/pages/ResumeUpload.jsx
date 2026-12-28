@@ -57,187 +57,166 @@ function AnalysisPanel({ resume }) {
   const navigate = useNavigate();
   const suggestedRole = analysis.suggestedRoles?.[0];
 
-  // Show new ATS Dashboard if detailed scores exist
-  if (analysis.scores) {
-    return (
+  const hasScores = Number.isFinite(analysis.scores?.overall);
+
+  return (
+    <div className="space-y-6">
+      {hasScores && <ATSAnalysisDashboard analysis={analysis} resumeName={resume.originalName} />}
       <motion.article
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
+        className="rounded-lg border border-white/10 p-5"
       >
-        <ATSAnalysisDashboard
-          analysis={analysis}
-          resumeName={resume.originalName}
-        />
-
-        {/* Action button */}
-        <div className="mt-6 flex gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <FileText className="mt-1 text-cyan" size={22} />
+            <div>
+              <h3 className="font-semibold">{resume.originalName}</h3>
+              <p className="text-sm text-slate-500">
+                {Math.round(resume.size / 1024)} KB · {new Date(resume.createdAt).toLocaleDateString()}
+                {analysis.senioritySignal && ` · ${analysis.senioritySignal} signal`}
+              </p>
+            </div>
+          </div>
           <button
             type="button"
-            className="btn-primary flex-1"
-            onClick={() =>
-              navigate(
-                `/interview/new?resumeId=${resume._id}${suggestedRole ? `&role=${encodeURIComponent(suggestedRole)}` : ""}`
-              )
-            }
+            className="btn-primary shrink-0"
+            onClick={() => navigate(`/interview/new?resumeId=${resume._id}${suggestedRole ? `&role=${encodeURIComponent(suggestedRole)}` : ""}`)}
           >
-            <Play size={16} /> Start Mock Interview
+            <Play size={16} /> Start mock interview
           </button>
         </div>
-      </motion.article>
-    );
-  }
 
-  // Fallback to original panel for legacy analysis data
-  return (
-    <motion.article
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="rounded-lg border border-white/10 p-5"
-    >
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <FileText className="mt-1 text-cyan" size={22} />
-          <div>
-            <h3 className="font-semibold">{resume.originalName}</h3>
-            <p className="text-sm text-slate-500">
-              {Math.round(resume.size / 1024)} KB · {new Date(resume.createdAt).toLocaleDateString()}
-              {analysis.senioritySignal && ` · ${analysis.senioritySignal} signal`}
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          className="btn-primary shrink-0"
-          onClick={() => navigate(`/interview/new?resumeId=${resume._id}${suggestedRole ? `&role=${encodeURIComponent(suggestedRole)}` : ""}`)}
-        >
-          <Play size={16} /> Start mock interview
-        </button>
-      </div>
-
-      <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,0.32fr)_minmax(0,1fr)]">
-        <div className="min-w-0 rounded-lg border border-cyan/20 bg-cyan/5 p-4 text-center">
-          <FitRing score={analysis.roleFitScore || 0} />
-          {analysis.candidateHeadline && (
-            <p className="mt-4 text-sm font-medium leading-6 text-slate-200">{analysis.candidateHeadline}</p>
-          )}
-        </div>
-
-        <div className="min-w-0 space-y-4">
-          {analysis.summary && <p className="text-sm leading-6 text-slate-300">{analysis.summary}</p>}
-
-          {analysis.suggestedRoles?.length > 0 && (
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Best-fit roles</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {analysis.suggestedRoles.map((role) => (
-                  <span key={role} className="rounded-full border border-cyan/30 bg-cyan/10 px-3 py-1 text-xs text-cyan">
-                    {role}
-                  </span>
-                ))}
-              </div>
+        <div className={hasScores ? "mt-6" : "mt-6 grid gap-5 lg:grid-cols-[minmax(0,0.32fr)_minmax(0,1fr)]"}>
+          {!hasScores && (
+            <div className="min-w-0 rounded-lg border border-cyan/20 bg-cyan/5 p-4 text-center">
+              <FitRing score={analysis.roleFitScore || 0} />
+              {analysis.candidateHeadline && (
+                <p className="mt-4 text-sm font-medium leading-6 text-slate-200">{analysis.candidateHeadline}</p>
+              )}
             </div>
           )}
 
-          {analysis.topSkills?.length > 0 && (
-            <div>
-              <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-slate-500">
-                <Sparkles size={14} className="text-cyan" /> Detected skills
+          <div className="min-w-0 space-y-4">
+            {hasScores && analysis.candidateHeadline && (
+              <p className="text-sm font-medium leading-6 text-slate-200">{analysis.candidateHeadline}</p>
+            )}
+            {analysis.summary && <p className="text-sm leading-6 text-slate-300">{analysis.summary}</p>}
+
+            {analysis.suggestedRoles?.length > 0 && (
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Best-fit roles</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {analysis.suggestedRoles.map((role) => (
+                    <span key={role} className="rounded-full border border-cyan/30 bg-cyan/10 px-3 py-1 text-xs text-cyan">
+                      {role}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {analysis.topSkills?.length > 0 && (
+              <div>
+                <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-slate-500">
+                  <Sparkles size={14} className="text-cyan" /> Detected skills
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {analysis.topSkills.map((skill) => (
+                    <span key={skill} className="rounded-full bg-white/[0.06] px-3 py-1 text-xs text-slate-200">
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {analysis.tools?.length > 0 && (
+              <p className="text-sm text-slate-400">
+                <Wrench size={14} className="mr-1 inline text-slate-500" />
+                Tools: {analysis.tools.join(", ")}
               </p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {analysis.topSkills.map((skill) => (
-                  <span key={skill} className="rounded-full bg-white/[0.06] px-3 py-1 text-xs text-slate-200">
-                    {skill}
-                  </span>
+            )}
+          </div>
+        </div>
+
+        {analysis.projectHighlights?.length > 0 && (
+          <div className="mt-5 rounded-md border border-white/10 bg-white/[0.03] p-4">
+            <p className="flex items-center gap-2 text-sm font-medium text-slate-200">
+              <Target size={16} className="text-cyan" /> Project signals for interview probes
+            </p>
+            <ul className="mt-3 space-y-2 text-sm leading-6 text-slate-400">
+              {analysis.projectHighlights.map((item, index) => (
+                <li key={`${item}-${index}`} className="rounded-md bg-white/[0.03] px-3 py-2">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
+          {analysis.missingSkills?.length > 0 && (
+            <div className="rounded-md border border-coral/20 bg-coral/5 p-4">
+              <p className="flex items-center gap-2 text-sm font-medium text-coral">
+                <AlertTriangle size={16} /> Gaps to strengthen
+              </p>
+              <ul className="mt-2 space-y-1 text-sm text-slate-400">
+                {analysis.missingSkills.map((item) => (
+                  <li key={item}>· {item}</li>
                 ))}
-              </div>
+              </ul>
             </div>
           )}
 
-          {analysis.tools?.length > 0 && (
-            <p className="text-sm text-slate-400">
-              <Wrench size={14} className="mr-1 inline text-slate-500" />
-              Tools: {analysis.tools.join(", ")}
-            </p>
+          {analysis.riskFlags?.length > 0 && (
+            <div className="rounded-md border border-amber-400/20 bg-amber-400/5 p-4">
+              <p className="text-sm font-medium text-amber-200">Interviewer will validate</p>
+              <ul className="mt-2 space-y-1 text-sm text-slate-400">
+                {analysis.riskFlags.map((item) => (
+                  <li key={item}>· {item}</li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
-      </div>
 
-      {analysis.projectHighlights?.length > 0 && (
-        <div className="mt-5 rounded-md border border-white/10 bg-white/[0.03] p-4">
-          <p className="flex items-center gap-2 text-sm font-medium text-slate-200">
-            <Target size={16} className="text-cyan" /> Project signals for interview probes
-          </p>
-          <ul className="mt-3 space-y-2 text-sm leading-6 text-slate-400">
-            {analysis.projectHighlights.map((item, index) => (
-              <li key={`${item}-${index}`} className="rounded-md bg-white/[0.03] px-3 py-2">
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <div className="mt-5 grid gap-4 md:grid-cols-2">
-        {analysis.missingSkills?.length > 0 && (
-          <div className="rounded-md border border-coral/20 bg-coral/5 p-4">
-            <p className="flex items-center gap-2 text-sm font-medium text-coral">
-              <AlertTriangle size={16} /> Gaps to strengthen
+        {analysis.improvementTips?.length > 0 && (
+          <div className="mt-4 rounded-md border border-lime/20 bg-lime/5 p-4">
+            <p className="flex items-center gap-2 text-sm font-medium text-lime">
+              <Lightbulb size={16} /> Coach tips before your next interview
             </p>
-            <ul className="mt-2 space-y-1 text-sm text-slate-400">
-              {analysis.missingSkills.map((item) => (
-                <li key={item}>· {item}</li>
+            <ul className="mt-2 space-y-1 text-sm text-slate-300">
+              {analysis.improvementTips.map((tip) => (
+                <li key={tip}>· {tip}</li>
               ))}
             </ul>
           </div>
         )}
 
-        {analysis.riskFlags?.length > 0 && (
-          <div className="rounded-md border border-amber-400/20 bg-amber-400/5 p-4">
-            <p className="text-sm font-medium text-amber-200">Interviewer will validate</p>
-            <ul className="mt-2 space-y-1 text-sm text-slate-400">
-              {analysis.riskFlags.map((item) => (
-                <li key={item}>· {item}</li>
+        {analysis.interviewFocusAreas?.length > 0 && (
+          <div className="mt-4">
+            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Personalized interview focus</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {analysis.interviewFocusAreas.map((area) => (
+                <span key={area} className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-xs text-slate-300">
+                  {area}
+                </span>
               ))}
-            </ul>
+            </div>
           </div>
         )}
-      </div>
 
-      {analysis.improvementTips?.length > 0 && (
-        <div className="mt-4 rounded-md border border-lime/20 bg-lime/5 p-4">
-          <p className="flex items-center gap-2 text-sm font-medium text-lime">
-            <Lightbulb size={16} /> Coach tips before your next interview
-          </p>
-          <ul className="mt-2 space-y-1 text-sm text-slate-300">
-            {analysis.improvementTips.map((tip) => (
-              <li key={tip}>· {tip}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {analysis.interviewFocusAreas?.length > 0 && (
-        <div className="mt-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Personalized interview focus</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {analysis.interviewFocusAreas.map((area) => (
-              <span key={area} className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-xs text-slate-300">
-                {area}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {resume.textPreview && (
-        <details className="mt-4 rounded-md border border-white/10 bg-white/[0.03] p-4">
-          <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-slate-200">
-            <Search size={16} className="text-cyan" /> Parsed resume text
-          </summary>
-          <p className="mt-3 max-h-44 overflow-y-auto whitespace-pre-wrap text-sm leading-6 text-slate-400">{resume.textPreview}</p>
-        </details>
-      )}
-    </motion.article>
+        {resume.textPreview && (
+          <details className="mt-4 rounded-md border border-white/10 bg-white/[0.03] p-4">
+            <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-slate-200">
+              <Search size={16} className="text-cyan" /> Parsed resume text
+            </summary>
+            <p className="mt-3 max-h-44 overflow-y-auto whitespace-pre-wrap text-sm leading-6 text-slate-400">{resume.textPreview}</p>
+          </details>
+        )}
+      </motion.article>
+    </div>
   );
 }
 
@@ -406,7 +385,7 @@ export default function ResumeUpload() {
                     >
                       <span className="font-medium text-slate-200">{resume.originalName}</span>
                       <span className="mt-1 block text-slate-500">
-                        {resume.analysis?.roleFitScore ? `${resume.analysis.roleFitScore}% fit` : "Analyzed"} · click to view
+                        {Number.isFinite(resume.analysis?.roleFitScore) ? `${resume.analysis.roleFitScore}% fit` : "Analyzed"} · click to view
                       </span>
                     </button>
                   ))}

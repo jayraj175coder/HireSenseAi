@@ -115,7 +115,7 @@ export default function InterviewSetup() {
           </select>
           {linkedResume?.analysis && (
             <p className="mt-3 text-xs leading-5 text-cyan">
-              Resume linked · {linkedResume.analysis.roleFitScore || "—"}% fit · skills: {(linkedResume.analysis.topSkills || []).slice(0, 4).join(", ") || "detected"}
+              Resume linked · {linkedResume.analysis.roleFitScore ?? "—"}% fit · skills: {(linkedResume.analysis.topSkills || []).slice(0, 4).join(", ") || "detected"}
             </p>
           )}
         </label>

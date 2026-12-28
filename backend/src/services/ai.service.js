@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { detectSkills } from "./atsScoring.service.js";
 
 const fallbackQuestions = {
   "Frontend Developer": ["How would you design a resilient React component architecture for a dashboard?", "Explain how you diagnose and improve Core Web Vitals.", "Describe a time you handled complex state without making the UI brittle."],
@@ -161,8 +162,7 @@ function extractPhone(text) {
 }
 
 function uniqueMatches(text, keywords) {
-  const lower = text.toLowerCase();
-  return keywords.filter((keyword) => lower.includes(keyword.toLowerCase()));
+  return keywords.filter((keyword) => new RegExp(`\\b${keyword}\\b`, keyword === "Render" ? "" : "i").test(text));
 }
 
 function buildResumeFallback(resumeText) {
@@ -171,10 +171,7 @@ function buildResumeFallback(resumeText) {
     .split(/\r?\n/)
     .map((line) => line.trim())
     .find((line) => line && !line.includes("@") && !/\d{6,}/.test(line));
-  const skills = uniqueMatches(text, [
-    "React", "JavaScript", "TypeScript", "Node.js", "Express", "MongoDB", "Python", "Java", "SQL", "HTML", "CSS",
-    "Tailwind", "Redux", "REST API", "Git", "Docker", "AWS", "Machine Learning", "Data Analysis", "Excel", "Power BI"
-  ]);
+  const skills = detectSkills(resumeText).filter((skill) => skill.category !== "concept").map((skill) => skill.name);
   const tools = uniqueMatches(text, ["Git", "GitHub", "VS Code", "Postman", "Figma", "Docker", "Vercel", "Render", "MongoDB Atlas"]);
   const hasProjects = /\b(project|projects|built|developed|implemented|created)\b/i.test(text);
   const hasMetrics = /\b\d+%|\b\d+\s*(users|clients|seconds|ms|projects|members)\b/i.test(text);
@@ -186,9 +183,8 @@ function buildResumeFallback(resumeText) {
   if (skills.some((skill) => ["Data Analysis", "Excel", "Power BI", "SQL"].includes(skill))) suggestedRoles.push("Data Analyst");
 
   return {
-    summary: `${nameLine || "Candidate"} resume parsed locally. Found ${skills.length || "some"} skill signals${extractEmail(text) ? " and contact details" : ""}. Add Gemini/OpenAI key for deeper semantic analysis.`,
-    candidateHeadline: `${suggestedRoles[0] || "Software"} candidate${skills.length ? ` with ${skills.slice(0, 4).join(", ")} signals` : " with project experience"}`,
-    roleFitScore: Math.min(92, 48 + skills.length * 5 + (hasProjects ? 12 : 0) + (hasMetrics ? 8 : 0)),
+    summary: `${nameLine || "Candidate"} resume parsed locally. Found ${skills.length || "no"} skill signals${extractEmail(text) ? " and contact details" : ""}. Add Gemini/OpenAI key for deeper semantic analysis.`,
+    candidateHeadline: `${suggestedRoles[0] || "Software"} candidate${skills.length ? ` with ${skills.slice(0, 4).join(", ")} signals` : hasProjects ? " with project experience" : ""}`,
     topSkills: skills.slice(0, 8),
     missingSkills: ["Impact metrics", "Testing details", "System design explanation"].filter((item) => !(item === "Impact metrics" && hasMetrics)),
     senioritySignal: hasMetrics && skills.length > 6 ? "mid" : "entry-to-mid",
@@ -213,7 +209,7 @@ Resume:
 ${resumeText.slice(0, 9000)}
 
 Return JSON with:
-summary, candidateHeadline, roleFitScore 0-100, topSkills array, missingSkills array, senioritySignal,
+summary, candidateHeadline, topSkills array, missingSkills array, senioritySignal,
 improvementTips array, technicalSkills array, domainSignals array, tools array, projectHighlights array,
 riskFlags array, suggestedRoles array, interviewFocusAreas array, personalizationContext string.
 Be specific to the resume. Do not invent employers or credentials.`,

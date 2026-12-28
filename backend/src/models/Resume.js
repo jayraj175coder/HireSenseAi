@@ -24,7 +24,27 @@ const resumeSchema = new mongoose.Schema(
       riskFlags: [String],
       suggestedRoles: [String],
       interviewFocusAreas: [String],
-      personalizationContext: String
+      personalizationContext: String,
+      targetRole: String,
+      scores: {
+        overall: Number,
+        keyword: Number,
+        skills: Number,
+        experience: Number,
+        education: Number
+      },
+      matchedKeywords: [String],
+      missingKeywords: [String],
+      suggestedKeywords: [String],
+      detectedSkills: [{ _id: false, name: String, category: String, demonstrated: Boolean }],
+      experienceLevel: {
+        years: Number,
+        level: String
+      },
+      educationDetails: [{ _id: false, degree: String, relevance: String }],
+      strengths: [String],
+      weaknesses: [String],
+      recommendations: [String]
     }
   },
   { timestamps: true }
