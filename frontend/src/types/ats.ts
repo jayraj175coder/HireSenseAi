@@ -7,6 +7,7 @@ export interface ATSScoreBreakdown {
 }
 
 export interface ATSAnalysis {
+  targetRole: string;
   scores: ATSScoreBreakdown;
   matchedKeywords: string[];
   missingKeywords: string[];
@@ -14,7 +15,7 @@ export interface ATSAnalysis {
   detectedSkills: {
     name: string;
     category: string;
-    proficiency: "Beginner" | "Intermediate" | "Advanced" | "Expert";
+    demonstrated: boolean;
   }[];
   experienceLevel: {
     years: number;
@@ -22,8 +23,7 @@ export interface ATSAnalysis {
   };
   educationDetails: {
     degree: string;
-    field: string;
-    relevance: "Highly Relevant" | "Relevant" | "Somewhat Relevant";
+    relevance: "Relevant" | "Somewhat Relevant";
   }[];
   strengths: string[];
   weaknesses: string[];

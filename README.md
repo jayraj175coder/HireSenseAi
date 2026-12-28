@@ -70,6 +70,27 @@ https://www.loom.com/share/2b00a0ce9f6c47629f5da58406cfb0c5
 
 ---
 
+# 📊 ATS Scoring
+
+Every resume score comes from a rule-based scorer in `backend/src/services/atsScoring.service.js`, not from the AI. The AI only writes the narrative feedback. The same text, target role and upload date always give the same score.
+
+The resume is scored against your profile's target role (Full Stack Developer if none is set). The overall score (0-100) is the weighted sum of four parts, and is also shown as "role fit":
+
+| Part | Weight | What it measures |
+|---|---|---|
+| Keyword match | 30% | Share of the role's technologies and concepts mentioned, reduced for very short resumes |
+| Skills | 30% | Role technologies, against a target of 8. A skill used near an action verb counts fully, a listed one counts 0.6 |
+| Experience | 25% | Years from dated roles or "N years of experience" (full at 5), plus action verbs and measurable results |
+| Education | 15% | Highest scoring degree, lower when no related field is named |
+
+- A file with no readable text (for example a scanned image) scores 0.
+- Resumes uploaded before this scorer, or scored for a different target role, are rescored when next viewed, using the upload date for "Present".
+- Matching is based on English keywords and patterns, so treat the score as guidance rather than a hiring judgement.
+
+Run the tests with `npm test` in `backend/`.
+
+---
+
 # 🛠 Tech Stack Used
 
 ## Frontend
@@ -332,7 +353,6 @@ http://localhost:5000
 - Video interview support
 - AI proctoring
 - Multi-language interview support
-- ATS Resume Score Checker
 - Live coding rounds
 
 ---
