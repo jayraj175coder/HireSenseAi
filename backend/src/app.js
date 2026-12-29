@@ -5,6 +5,7 @@ import morgan from "morgan";
 import rateLimit from "express-rate-limit";
 import authRoutes from "./routes/auth.routes.js";
 import resumeRoutes from "./routes/resume.routes.js";
+import resumeBuilderRoutes from "./routes/resumeBuilder.routes.js";
 import interviewRoutes from "./routes/interview.routes.js";
 import analyticsRoutes from "./routes/analytics.routes.js";
 import { errorHandler, notFoundHandler } from "./middleware/error.middleware.js";
@@ -66,6 +67,7 @@ app.get("/health", (_req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/resumes", resumeRoutes);
+app.use("/api/resume-builder", resumeBuilderRoutes);
 app.use("/api/interviews", interviewRoutes);
 app.use("/api/analytics", analyticsRoutes);
 
