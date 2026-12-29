@@ -322,9 +322,14 @@ export default function ResumeUpload() {
               Upload once. HireSense extracts skills, project signals, risk areas, and role fit — then generates stack-specific mock interview questions.
             </p>
           </div>
-          <Link to="/interview/new" className="btn-secondary shrink-0">
-            Skip to interview <ArrowRight size={16} />
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/resumes/builder" className="btn-secondary">
+              Build LaTeX resume
+            </Link>
+            <Link to="/interview/new" className="btn-secondary">
+              Skip to interview <ArrowRight size={16} />
+            </Link>
+          </div>
         </div>
       </section>
 

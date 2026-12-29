@@ -8,6 +8,7 @@ import Dashboard from "./pages/Dashboard";
 import InterviewRoom from "./pages/InterviewRoom";
 import InterviewSetup from "./pages/InterviewSetup";
 import Landing from "./pages/Landing";
+import ResumeBuilder from "./pages/ResumeBuilder";
 import ResumeUpload from "./pages/ResumeUpload";
 
 export default function App() {
@@ -20,6 +21,7 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/resumes" element={<ResumeUpload />} />
+          <Route path="/resumes/builder" element={<ResumeBuilder />} />
           <Route path="/interview/new" element={<InterviewSetup />} />
           <Route path="/interview/:id" element={<InterviewRoom />} />
           <Route path="/interview/:id/complete" element={<Completion />} />
