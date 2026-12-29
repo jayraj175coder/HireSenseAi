@@ -10,7 +10,7 @@ const LAYOUTS = {
 
 // Only characters that compile under pdflatex and extract unchanged from the PDF.
 const ALLOWED =
-  /^[ -~\u00A1-\u00A7\u00A9-\u00AC\u00AE\u00B0\u00B1\u00B6\u00B7\u00BA-\u00FF\u0102-\u0107\u010C-\u010F\u0111\u0118-\u011B\u011E\u011F\u0130\u0131\u0139\u013A\u013D\u013E\u0141-\u0144\u0147\u0148\u014A\u014B\u0150-\u0155\u0158-\u015B\u015E-\u0161\u0164\u0165\u016E-\u0171\u0178-\u017E\u2013\u2014\u2018-\u201A\u201C-\u201E\u2020-\u2022\u2030\u2039\u203A\u2044\u20AC\u2122\u2190-\u2193]$/u;
+  /^[ -~\u00A1-\u00A7\u00A9-\u00AC\u00AE\u00B0\u00B1\u00B6\u00B7\u00BA-\u00FF\u0102-\u0107\u010C-\u010F\u0111\u0118-\u011B\u011E\u011F\u0130\u0131\u0139\u013A\u013D\u013E\u0141-\u0144\u0147\u0148\u014A\u014B\u0150-\u0155\u0158-\u015B\u015E-\u0161\u0164\u0165\u016E-\u0171\u0178-\u017E\u2013\u2014\u2018-\u201A\u201C-\u201E\u2020-\u2022\u2030\u2039\u203A\u2044\u20AC\u2122\u2190-\u2194\u21D2\u221E\u2248\u2264\u2265\u2605\u2713\u2714\u2717]$/u;
 
 const ESCAPES = {
   "\\": "\\textbackslash{}",
@@ -31,7 +31,17 @@ const ESCAPES = {
   // Grouped so they are never read as the optional argument or star of a preceding command.
   "[": "{[}",
   "]": "{]}",
-  "*": "{*}"
+  "*": "{*}",
+  "\u2194": "\\ensuremath{\\leftrightarrow}",
+  "\u21D2": "\\ensuremath{\\Rightarrow}",
+  "\u221E": "\\ensuremath{\\infty}",
+  "\u2248": "\\ensuremath{\\approx}",
+  "\u2264": "\\ensuremath{\\leq}",
+  "\u2265": "\\ensuremath{\\geq}",
+  "\u2605": "\\ding{72}",
+  "\u2713": "\\ding{51}",
+  "\u2714": "\\ding{52}",
+  "\u2717": "\\ding{55}"
 };
 
 // TeX merges pairs of these into another glyph (-- , ,, ?` ''); an empty group keeps them apart.
@@ -87,6 +97,7 @@ function preamble({ fontSize, margin, before, after, listSep }) {
 \\usepackage[utf8]{inputenc}
 \\usepackage{lmodern}
 \\usepackage{textcomp}
+\\usepackage{pifont}
 \\usepackage[margin=${margin}]{geometry}
 \\usepackage{enumitem}
 \\setlist[itemize]{leftmargin=*,topsep=${listSep},itemsep=${listSep},parsep=0pt}

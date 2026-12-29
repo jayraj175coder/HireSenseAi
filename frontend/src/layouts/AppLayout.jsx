@@ -26,6 +26,9 @@ export default function AppLayout() {
   }, [sidebarCollapsed]);
 
   const exit = () => {
+    // A page with unsaved edits cancels beforeunload. Ask before logging out, while they can still be saved.
+    const unsaved = !window.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+    if (unsaved && !window.confirm("Log out and discard your unsaved changes?")) return;
     logout();
     navigate("/");
   };

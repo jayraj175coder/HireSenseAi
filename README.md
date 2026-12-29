@@ -285,7 +285,9 @@ Open **Resume** in the sidebar and choose **Build LaTeX resume**. Fill in your d
 
 ## PDF export (optional)
 
-`.tex` download works everywhere and is the only export on Render's free Node plan, which has neither Docker nor TeX. PDF export needs a backend host where the API process can run Docker:
+`.tex` download works everywhere. Render's free Node plan has neither Docker nor TeX, so there users can select **Preview LaTeX**, then **Open in Overleaf**, to get a PDF. That sends the resume to overleaf.com, only when the user clicks it, and needs an Overleaf account.
+
+PDF download from this app needs a backend host where the API process can run Docker:
 
 ```bash
 docker pull texlive/texlive@sha256:5de8ff3572cc92078b2161d221c0b97fbd555aec216538b43b8bc3bdd3dae031
@@ -297,10 +299,10 @@ The download is about 680 MB (2.5 GB on disk). Then set `LATEX_PDF_ENABLED=true`
 
 - English letters, digits and punctuation.
 - Most Western and Central European accented letters, such as é, ñ, ü, ø, č, ł, ş and ž.
-- Curly quotes, dashes, bullets, €, £, ¥, ©, ®, ™ and the arrows ← ↑ → ↓.
+- Curly quotes, dashes, bullets, €, £, ¥, ©, ®, ™, the arrows ← ↑ → ↓ ↔ ⇒ and the symbols ✓ ✔ ✗ ★ ≤ ≥ ≈ ∞.
 - ₹ is written as `Rs.` and an ellipsis as three dots.
 
-Other characters are rejected on export with a message naming the field. This includes non-Latin scripts (for example Devanagari), emoji, ✓ and some Latin letters such as ā, ē, ș and ạ.
+Other characters are rejected on export with a message naming the field. This includes non-Latin scripts (for example Devanagari), emoji and some Latin letters such as ā, ē, ș and ạ.
 
 ## Tests
 

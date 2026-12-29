@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Download, Eye, Plus, Save, Trash2 } from "lucide-react";
+import { Download, ExternalLink, Eye, Plus, Save, Trash2 } from "lucide-react";
+import { useBlocker } from "react-router-dom";
 import api from "../api/client";
 import Spinner from "../components/Spinner";
 import { useToast } from "../context/ToastContext";
@@ -157,6 +158,14 @@ export default function ResumeBuilder() {
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
+  // Without a token the user has already confirmed in the logout button.
+  const blocker = useBlocker(() => dirty && Boolean(localStorage.getItem("hiresense_token")));
+  useEffect(() => {
+    if (blocker.state !== "blocked") return;
+    if (window.confirm("Leave this page and discard your unsaved changes?")) blocker.proceed();
+    else blocker.reset();
+  }, [blocker]);
+
   if (loadError) {
     return (
       <div className="panel">
@@ -287,16 +296,28 @@ export default function ResumeBuilder() {
         </div>
         {!options.pdfEnabled && (
           <p id="pdf-disabled" className="text-sm text-slate-400">
-            PDF export is not enabled on this server. Download the .tex file and compile it in any LaTeX editor.
+            PDF export is not enabled on this server. Select Preview LaTeX, then open it in Overleaf to get a PDF, or compile the .tex file yourself.
           </p>
         )}
         {error && (
           <p role="alert" className="break-words rounded-md border border-coral/20 bg-coral/5 p-3 text-sm text-coral">{error}</p>
         )}
         {preview && (preview.form === form ? (
-          <pre tabIndex={0} aria-label="LaTeX preview" className="focus-ring max-h-96 overflow-auto rounded-md border border-white/10 bg-black/30 p-4 text-xs leading-5 text-slate-200">
-            {preview.tex}
-          </pre>
+          <>
+            <pre tabIndex={0} aria-label="LaTeX preview" className="focus-ring max-h-96 overflow-auto rounded-md border border-white/10 bg-black/30 p-4 text-xs leading-5 text-slate-200">
+              {preview.tex}
+            </pre>
+            <form action="https://www.overleaf.com/docs" method="post" target="_blank" rel="noopener noreferrer">
+              <input type="hidden" name="snip" value={preview.tex} />
+              <input type="hidden" name="engine" value="pdflatex" />
+              <button type="submit" className="btn-secondary" aria-describedby="overleaf-note">
+                <ExternalLink size={16} /> Open in Overleaf
+              </button>
+              <p id="overleaf-note" className="mt-2 text-sm text-slate-400">
+                Sends the resume shown above to overleaf.com, where you can edit it and download a PDF. Needs an Overleaf account.
+              </p>
+            </form>
+          </>
         ) : (
           <p role="status" className="text-sm text-amber-200">Preview is out of date. Select Preview LaTeX again.</p>
         ))}

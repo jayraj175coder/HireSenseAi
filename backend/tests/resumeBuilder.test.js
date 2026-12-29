@@ -108,8 +108,8 @@ test("downloads .tex built from the posted fields", async () => {
 });
 
 test("reports unsupported characters on export, without server detail", async () => {
-  const response = await call("POST", "/tex", { body: payload({ name: "A", skills: ["\u2713"] }) });
-  assert.deepEqual([response.status, response.json], [422, { message: "Skill 1: \"\u2713\" is not supported in LaTeX export." }]);
+  const response = await call("POST", "/tex", { body: payload({ name: "A", skills: ["\u0939"] }) });
+  assert.deepEqual([response.status, response.json], [422, { message: "Skill 1: \"\u0939\" is not supported in LaTeX export." }]);
 });
 
 test("PDF export is off by default and limited per user", async () => {

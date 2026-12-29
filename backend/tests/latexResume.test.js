@@ -85,8 +85,8 @@ test("line breaks inside a field cannot start a paragraph", () => {
 });
 
 test("names the field and character that cannot be exported", () => {
-  const content = { name: "A", experience: [{ bullets: ["fine", "done \u2713"] }] };
-  assert.throws(() => renderResume("classic", content), is422("Experience 1, bullet 2: \"\u2713\" is not supported in LaTeX export."));
+  const content = { name: "A", experience: [{ bullets: ["fine", "done \u0939"] }] };
+  assert.throws(() => renderResume("classic", content), is422("Experience 1, bullet 2: \"\u0939\" is not supported in LaTeX export."));
   assert.throws(() => renderResume("classic", { name: "A", skills: ["", "Go\u0001"] }), is422("Skill 2: invisible character U+0001 is not supported in LaTeX export."));
   assert.throws(() => renderResume("classic", { name: "\u0905" }), is422(/^Name: /));
   assert.throws(() => renderResume("classic", { name: "A", education: [{}, { degree: "\u{1F600}" }] }), is422(/^Education 2, degree: /));
@@ -144,4 +144,11 @@ test("adds break points to long runs without splitting an escape sequence", () =
 test("a pasted bullet marker is not printed twice", () => {
   const tex = renderResume("classic", { name: "A", projects: [{ name: "P", bullets: ["\u2022 Built it", "\u25CF", "Kept a \u2022 b"] }] });
   assert.ok(tex.includes("\\item Built it\n\\item Kept a \u2022 b\n"));
+});
+
+test("common resume symbols are written as LaTeX commands", () => {
+  assert.equal(escapeLatex("\u2713 \u2265 99%"), "\\ding{51} \\ensuremath{\\geq} 99\\%");
+  for (const symbol of "\u2194\u21D2\u221E\u2248\u2264\u2265\u2605\u2713\u2714\u2717") {
+    assert.match(escapeLatex(symbol), /^\\(?:ding\{\d+\}|ensuremath\{\\[A-Za-z]+\})$/);
+  }
 });
